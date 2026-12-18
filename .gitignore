@@ -1,0 +1,7 @@
+node_modules/
+.vercel/
+.env*
+.cinema-land-ia/
+.DS_Store
+playwright-report/
+test-results/
