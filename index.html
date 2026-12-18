@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060908">
+<meta name="robots" content="noindex,nofollow">
+<title>Aspectus — Estética Automotiva em Quedas do Iguaçu</title>
+<meta name="description" content="Da lavagem técnica à proteção da pintura. Descubra o cuidado certo para o seu carro com a Aspectus. Uma experiência interativa de estética automotiva.">
+<meta property="og:title" content="Aspectus | Ele ainda é o mesmo.">
+<meta property="og:description" content="Acompanhe a transformação de um Porsche 911 Turbo S e descubra o cuidado certo para o seu carro.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:image" content="/media/capa.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Porsche verde-esmeralda sob a luz do estúdio Aspectus. Ele ainda é o mesmo.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg">
+<link rel="preload" href="media/anton.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="media/manrope.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="main.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
+<symbol id="logo" viewBox="0 0 269 36">
+ <path fill="var(--mint)" d="M0 35 26 1H39L52 35H39L31 11 14 35ZM19 35 26.6 25H34L37 35Z"/>
+ <g transform="translate(68 8) skewX(-17)" fill="currentColor" fill-rule="evenodd">
+ <path d="M-1 20 10 0H18L29 20H22L20 16H8L6 20ZM10.5 11H17.5L14 4.5Z"/>
+ <path id="s" d="M30 20V15H46Q48 15 48 13.6T46 12H36Q30 12 30 6T36 0H54L51.4 5H38Q36 5 36 6.5T38 8H48Q54 8 54 14T48 20Z"/>
+ <path d="M57 20V0H75Q81 0 81 7T75 14H63V20ZM63 5V9H73Q75 9 75 7T73 5Z M84 20V0H106L104 5H90V8H104L102 12H90V15H106L104 20Z M115 0H132L130 5H117Q114 5 114 8V12Q114 15 117 15H132L130 20H115Q108 20 108 13V7Q108 0 115 0Z M134 0H157L155 5H148V20H142V5H132Z M159 0H165V12Q165 15 168 15H174Q177 15 177 12V0H183V13Q183 20 176 20H166Q159 20 159 13Z" transform="translate(4 0) scale(.933 1)"/>
+ <use href="#s" x="148"/>
+ </g>
+</symbol>
+<symbol id="up" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5H19V19"/></symbol>
+<symbol id="right" viewBox="0 0 24 24"><path d="M3 12H21M13 4 21 12 13 20"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="m5 6 7 7 7-7M5 13l7 7 7-7"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M5 5 19 19M5 19 19 5"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12s-8-7-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3.7a1 1 0 0 1 1.52-.86l13.5 8.3a1 1 0 0 1 0 1.72l-13.5 8.3A1 1 0 0 1 6 20.3Z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 4V20M16 4V20"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m3 12 6 6L21 5"/></symbol>
+</svg>
+<a class="skip" href="#servicos">Pular para os serviços</a>
+<header id="header">
+ <a href="#inicio" aria-label="Aspectus, início" class="logo"><svg><use href="#logo"/></svg></a>
+ <nav id="menu" aria-label="Principal">
+  <a href="#inicio" class="current">Início</a>
+  <a href="#processo">O processo</a>
+  <a href="#resultado">Antes e depois</a>
+  <a href="#servicos">Serviços</a>
+  <a href="#aspectus">A Aspectus</a>
+ </nav>
+ <a class="pill ghost" href="#avaliacao" data-book>Agendar avaliação <svg class="ic"><use href="#up"/></svg></a>
+ <button class="menuBtn" aria-label="Abrir navegação" aria-expanded="false" aria-controls="menu"><i></i><i></i></button>
+</header>
+<main id="inicio">
+<section id="filme" data-cinema-scene="filme" aria-label="O processo em seis cenas">
+ <div class="stage" data-cinema-stage>
+ <div class="reel" aria-hidden="true">
+  <div class="shot mainShot">
+   <picture><source media="(max-width:650px)" srcset="media/hero-sm.webp"><img id="hero" width="1672" height="941" fetchpriority="high" src="media/hero.webp" alt=""></picture>
+   <div class="beam beam1"></div><div class="beam beam2"></div>
+  </div>
+  <canvas id="fx"></canvas>
+  <div class="filmShade"></div>
+ </div>
+ <div class="scenes">
+ <article class="scene intro">
+   <div class="eyebrow"><i class="slashes"></i>Estética automotiva</div>
+   <h1 data-cinema-critical><span>Ele ainda é</span><em>o mesmo.</em></h1>
+   <p>Só está escondido debaixo do tempo.</p>
+   <div class="actions"><a class="pill" href="#avaliacao" data-book data-cinema-cta>Agendar avaliação <svg class="ic"><use href="#up"/></svg></a>
+   <button class="play" data-start><span class="ring"><svg class="ic"><use href="#play"/></svg></span>Ver filme</button></div>
+ </article>
+ <article class="scene" id="processo">
+   <img class="still" loading="lazy" src="media/wheel.webp" alt="Detalhe da roda do Porsche após a limpeza">
+   <div class="eyebrow"><i class="slashes"></i>01 / Rodas e pneus</div>
+   <h2>Entre os<br><em>raios.</em></h2>
+   <p>O pó dos freios se acumula onde a escova comum não chega. A limpeza começa ali.</p>
+ </article>
+ <article class="scene">
+   <img class="still" loading="lazy" src="media/foam.webp" alt="Espuma cobrindo a carroceria">
+   <div class="eyebrow"><i class="slashes"></i>02 / Lavagem técnica</div>
+   <h2>A cor<br><em>escondida.</em></h2>
+   <p>A espuma solta a sujeira antes do primeiro toque. O enxágue revela o verde sob a lama.</p>
+ </article>
+ <article class="scene">
+   <img class="still" loading="lazy" src="media/side.webp" alt="A luz desenha o perfil do Porsche">
+   <div class="eyebrow"><i class="slashes"></i>03 / Inspeção</div>
+   <h2>O que a luz <em>revela.</em></h2>
+   <p>Um desvio no reflexo pode indicar um amassado. Sob a luz, avaliamos cada painel.</p>
+ </article>
+ <article class="scene">
+   <img class="still" loading="lazy" src="media/macro.webp" alt="Polimento do capô">
+   <div class="eyebrow"><i class="slashes"></i>04 / Correção de pintura</div>
+   <h2>De volta<br>ao <em>brilho.</em></h2>
+   <p>Testamos uma pequena área para escolher o polimento que corrige marcas e preserva o verniz.</p>
+ </article>
+ <article class="scene">
+   <img class="still" loading="lazy" src="media/drops.webp" alt="Gotas sobre a pintura protegida">
+   <div class="eyebrow"><i class="slashes"></i>05 / Vitrificação</div>
+   <h2>Gota por<br><em>gota.</em></h2>
+   <p>Na pintura protegida, a água se agrupa em gotas. A sujeira tem menos aderência e a manutenção fica mais fácil.</p>
+ </article>
+ </div>
+ <div class="deck">
+  <button class="scrollCue micro" aria-label="Avançar para a próxima cena"><svg class="ic"><use href="#down"/></svg><span>Role para explorar</span></button>
+  <div class="index"><span id="now">01</span><div id="chapters"></div><span>06</span></div>
+  <div class="controls">
+   <button class="transport ring" aria-label="Reproduzir filme"><svg class="ic"><use href="#play"/></svg></button>
+   <button class="sound micro" aria-label="Som do filme" aria-pressed="false"><span class="equalizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span>Som off</span></button>
+  </div>
+ </div>
+ </div>
+</section>
+<section id="resultado" data-cinema-scene="resultado" aria-labelledby="compareTitle">
+ <div class="comparison" data-cinema-stage>
+  <div class="compareImages">
+   <img id="before" loading="lazy" src="media/hero.webp" alt="Porsche com respingos de lama">
+   <img id="after" loading="lazy" src="media/after.webp" alt="Porsche no mesmo ângulo após o tratamento">
+   <canvas id="orbit" aria-hidden="true"></canvas>
+  </div>
+  <div class="compareTitle">
+   <div class="eyebrow"><i class="slashes"></i>Antes e depois</div>
+   <h2 id="compareTitle">A diferença <em>na luz.</em></h2>
+  </div>
+  <div class="split">
+   <div class="razor"><span class="grip"><svg class="ic" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6"/></svg></span></div>
+   <input id="divide" aria-label="Comparar antes e depois" type="range" min="0" max="100" value="50">
+  </div>
+  <div class="compareFoot micro"><button data-pos="100">Antes</button><span>Arraste para comparar</span><button data-pos="0">Depois</button></div>
+ </div>
+</section>
+<section id="servicos" class="section">
+ <div class="topline"><div class="eyebrow"><i class="slashes"></i>Serviços</div><span class="micro">Quedas do Iguaçu &nbsp; / &nbsp; PR</span></div>
+ <div class="sectionHead"><h2>O que te <em>incomoda?</em></h2><p>Escolha um ponto no carro e veja como podemos cuidar dele. Você pode incluir mais de um serviço na sua avaliação.</p></div>
+ <div class="config">
+  <div class="model">
+   <img loading="lazy" src="media/side.webp" width="1672" height="941" alt="Vista lateral do carro para seleção dos serviços">
+   <div class="spots"></div>
+  </div>
+  <div id="selector" aria-label="Serviços disponíveis" role="group"></div>
+  <article class="serviceCard">
+   <div class="svcFrame"><div class="svcPhoto"></div><div class="svcNo micro"></div></div>
+   <div class="svcCopy" aria-live="polite"><span class="micro"></span><h3></h3><p></p></div>
+   <button class="addIssue" aria-pressed="false"><b aria-hidden="true">+</b><span>Incluir na avaliação</span></button>
+  </article>
+ </div>
+ <div class="selBar"><span id="selection" aria-live="polite">Prefere deixar a escolha com a equipe?</span><a class="pill" href="#avaliacao" data-book>Agendar avaliação <svg class="ic"><use href="#up"/></svg></a></div>
+ <noscript>Lavagem técnica, higienização interna, polimento, reparo de pequenos amassados e proteção de pintura. Este projeto demonstrativo usa JavaScript para montar um orçamento de exemplo.</noscript>
+</section>
+<section id="aspectus">
+ <div class="studio"><picture><source media="(max-width:650px)" srcset="media/studio-sm.webp"><img loading="lazy" src="media/studio.webp" width="1672" height="941" alt="Porsche visto de trás no estúdio da Aspectus"></picture></div>
+ <div class="section story">
+  <div><div class="eyebrow"><i class="slashes"></i>A Aspectus</div>
+  <h2>Há mais de<br><em>20 anos.</em></h2></div>
+  <div class="storyCopy"><h3>Pioneiros em estética automotiva em Quedas do Iguaçu.</h3><p>Tem cliente que já trocou de carro quatro vezes e ainda traz cada um deles aqui. A primeira volta é sempre a mesma. Damos a volta no carro com você.</p><p>O risco na porta, o banco manchado, o capô que perdeu o brilho. A gente mostra o que dá para recuperar, o que vale proteger e quanto custa, antes de começar.</p></div>
+  <div class="portrait" role="img" aria-label="Profissional inspecionando a pintura sob a luz"></div>
+ </div>
+</section>
+<section class="section faq" id="duvidas">
+ <div><div class="eyebrow"><i class="slashes"></i>Dúvidas frequentes</div><h2>Antes de<br><em>vir.</em></h2></div>
+ <div class="questions">
+ <details><summary>Vocês atendem qualquer modelo de carro?</summary><p>Sim. Do carro de uso diário ao esportivo de fim de semana, a avaliação considera o estado das superfícies e a sua rotina.</p></details>
+ <details><summary>Como funciona o orçamento?</summary><p>Você indica o que incomoda e escolhe uma preferência de horário. No estúdio, a equipe examina o veículo e detalha os serviços, os valores e o prazo para sua aprovação.</p></details>
+ <details><summary>Todo risco sai com polimento?</summary><p>Depende da profundidade. Marcas superficiais no verniz podem melhorar com polimento. Se o risco atingiu a camada de cor, avaliamos outras opções com você.</p></details>
+ <details><summary>Quanto tempo preciso deixar o carro?</summary><p>O prazo muda conforme o serviço e o estado do carro. Uma limpeza e uma correção completa de pintura exigem tempos diferentes. Combinamos a retirada antes de começar.</p></details>
+ <details><summary>Posso agendar sem escolher um serviço?</summary><p>Claro. Selecione “Quero uma avaliação geral”. Você pode mostrar as áreas que mais incomodam durante a visita.</p></details>
+ </div>
+</section>
+<section id="avaliacao" class="closing">
+ <picture><source media="(max-width:650px)" srcset="media/after-sm.webp"><img width="1671" height="941" loading="lazy" src="media/after.webp" alt="O Porsche verde-esmeralda na entrega"></picture>
+ <div class="closingCopy"><div class="eyebrow"><svg class="ic"><use href="#pin"/></svg> Quedas do Iguaçu, PR</div>
+ <h2>Agora é a vez<br><em>do seu.</em></h2>
+ <p>Um orçamento feito para o seu carro.</p>
+ <a class="pill" href="#avaliacao" data-book>Agendar avaliação <svg class="ic"><use href="#up"/></svg></a>
+ <noscript>Simulação de agendamento disponível com JavaScript.</noscript></div>
+</section>
+</main>
+<footer><a href="#inicio" aria-label="Aspectus, início" class="logo"><svg><use href="#logo"/></svg></a>
+ <div>Aspectus Estética Automotiva · Quedas do Iguaçu, PR<br>Projeto demonstrativo. Empresa, imagens e histórico fictícios. Sem agendamentos reais.</div>
+ <a class="toTop micro" href="#inicio">Voltar ao topo <svg class="ic"><use href="#right"/></svg></a>
+</footer>
+<dialog id="book" aria-labelledby="bookTitle">
+ <div class="dialogHead"><a href="#inicio" tabindex="-1" class="logo" aria-label="Aspectus, início"><svg><use href="#logo"/></svg></a><button class="ring" data-dismiss aria-label="Fechar"><svg class="ic"><use href="#close"/></svg></button></div>
+ <div class="bookCopy"><span class="micro" id="count">01 / 02</span><h2 id="bookTitle" tabindex="-1">Seu carro.</h2>
+ <p class="notice">Demonstração. Nada será enviado e nenhum horário será reservado.</p>
+ <form id="request">
+ <fieldset id="vehicle"><label>Modelo do carro<input name="modelo" placeholder="Ex. Honda Civic" required maxlength="50" autocomplete="off" pattern=".*\S.*"></label>
+ <label>Ano<input name="ano" inputmode="numeric" type="number" min="1886" required placeholder="2020"></label>
+ <div class="needs"><h3>O que gostaria de avaliar?</h3><div id="checks"></div></div>
+ <button class="pill">Escolher horário <svg class="ic"><use href="#right"/></svg></button>
+ </fieldset>
+ <fieldset id="schedule" hidden disabled>
+ <label>Dia de preferência<input name="data" type="date" required></label><label>Horário<select name="hora" required><option value="">Selecione</option><option>08:30</option><option>10:00</option><option>13:30</option><option>15:00</option><option>16:30</option></select></label>
+ <small>De segunda a sábado, em Quedas do Iguaçu.</small>
+ <div class="formBar"><button class="back" type="button">Voltar</button><button class="pill">Simular agendamento <svg class="ic"><use href="#right"/></svg></button></div>
+ </fieldset></form>
+ <div id="summary" hidden><p></p><div class="formBar"><button class="back" type="button">Editar</button><button class="pill" id="save">Salvar resumo <svg class="ic"><use href="#down"/></svg></button></div><button class="done" data-dismiss>Concluir</button></div>
+ </div>
+</dialog>
+</body></html>
