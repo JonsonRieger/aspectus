@@ -11,7 +11,7 @@
 <meta property="og:description" content="Acompanhe a transformação de uma Ferrari 458 Italia e descubra o cuidado certo para o seu carro.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
-<meta property="og:image" content="/media/capa.jpg">
+<meta property="og:image" content="/media/aspectus.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Ferrari verde-esmeralda sob a luz do estúdio Aspectus.">
@@ -20,8 +20,6 @@
 <link rel="preload" href="media/anton.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="media/manrope.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="style.css">
-<link rel="modulepreload" href="lib/three.module.min.js">
-<link rel="modulepreload" href="lib/three.core.min.js">
 <script type="module" src="main.js"></script>
 <noscript><style>.play,.hamburg,#som,.orbit,.cues,.config,.selBar,.bar,.compareCtrl,.choose{display:none!important} .chapter:not(#intro){display:none} .section noscript{display:block;margin-top:2rem}</style></noscript>
 </head>
@@ -59,11 +57,26 @@
  <button class="hamburg" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu"><i></i><i></i></button>
 </header>
 <main>
-<section id="filme" data-cinema-scene="filme" aria-label="A cor escondida, em cinco atos">
+<section id="filme" data-cinema-scene="filme" aria-label="A cor escondida, filme em quatro cenas">
  <div id="stage" data-cinema-stage>
-  <div class="screen" id="screen">
-   <picture class="backup"><source media="(max-aspect-ratio: 4/5)" srcset="media/chegada-m.webp"><img src="media/chegada.webp" alt="Ferrari verde-esmeralda com marcas de estrada no estúdio de detalhamento" fetchpriority="high"></picture>
-   <canvas id="car" aria-label="Uma Ferrari chega com marcas de estrada. A câmera acompanha a limpeza da roda e percorre a pintura durante a lavagem, a inspeção e o polimento."></canvas>
+  <div class="screen" id="screen" aria-hidden="true">
+   <div class="shot active">
+    <img src="media/abertura.webp" alt="" width="1672" height="941" fetchpriority="high">
+    <video data-src="media/chegada.mp4" preload="none" playsinline muted disablepictureinpicture></video>
+   </div>
+   <div class="shot">
+    <img src="media/espuma.webp" alt="" loading="lazy">
+    <video data-src="media/enxague.mp4" preload="none" playsinline muted disablepictureinpicture></video>
+   </div>
+   <div class="shot">
+    <img src="media/verniz.webp" alt="" loading="lazy">
+    <video data-src="media/polimento.mp4" preload="none" playsinline muted disablepictureinpicture></video>
+   </div>
+   <div class="shot">
+    <img src="media/saida.webp" alt="" loading="lazy">
+    <img class="closing" src="media/encerramento.webp" alt="" loading="lazy">
+    <video data-src="media/revelacao.mp4" preload="none" playsinline muted disablepictureinpicture></video>
+   </div>
   </div>
   <div class="shade"></div><div class="grain"></div>
   <div class="slides">
@@ -72,36 +85,61 @@
     <h1 data-cinema-critical>A cor <br>escondida<span>.</span></h1>
     <p>Por baixo das marcas da estrada, o brilho do seu carro ainda está lá.</p>
     <div class="calls"><a class="action primary" data-cinema-cta href="#avaliacao" data-book>Solicitar orçamento <svg class="ic"><use href="#up"/></svg></a>
-     <button class="play" data-play><span><svg class="ic"><use href="#play"/></svg></span><b>Ver filme</b></button></div>
+     <button class="play" data-play><span><svg class="ic"><use href="#play"/></svg></span><b>Ver filme</b><small>00:27</small></button></div>
    </div>
-   <div class="chapter opposite"><div class="eyebrow"><i class="slashes"></i>Limpeza de rodas</div><h2>Entre os <br>raios<span>.</span></h2><p>Removemos o pó dos freios até nos cantos mais difíceis da roda.</p></div>
-   <div class="chapter"><div class="eyebrow"><i class="slashes"></i>Lavagem técnica</div><h2>A cor <br>reaparece<span>.</span></h2><p>A espuma solta a sujeira antes do primeiro toque na pintura.</p></div>
-   <div class="chapter opposite"><div class="eyebrow"><i class="slashes"></i>Correção da pintura</div><h2>Sob <br>a luz<span>.</span></h2><p>A luz revela os riscos. A profundidade de cada marca orienta o polimento.</p></div>
-   <div class="chapter"><div class="eyebrow"><i class="slashes"></i>Proteção da pintura</div><h2>De volta <br>ao brilho<span>.</span></h2><p>A proteção certa ajuda a preservar o acabamento no dia a dia.</p><a class="action primary" href="#resultado">Comparar resultado <svg class="ic"><use href="#down"/></svg></a></div>
+   <div class="chapter detail">
+    <div class="eyebrow"><i class="slashes"></i>01 &nbsp; / &nbsp; Inspeção</div>
+    <h2>Marcas da estrada<span>.</span></h2>
+    <p>Da roda à lataria, cada superfície pede um cuidado diferente.</p>
+   </div>
+   <div class="chapter detail">
+    <div class="eyebrow"><i class="slashes"></i>02 &nbsp; / &nbsp; Lavagem técnica</div>
+    <h2>O primeiro reflexo<span>.</span></h2>
+    <p>A espuma solta a sujeira. O enxágue revela o estado da pintura.</p>
+   </div>
+   <div class="chapter detail">
+    <div class="eyebrow"><i class="slashes"></i>03 &nbsp; / &nbsp; Polimento</div>
+    <h2>Precisão no toque<span>.</span></h2>
+   </div>
+   <div class="chapter detail last">
+    <div class="eyebrow"><i class="slashes"></i>04 &nbsp; / &nbsp; Acabamento</div>
+    <h2>Verde <br>esmeralda<span>.</span></h2>
+    <a class="action primary" href="#resultado">Comparar resultado <svg class="ic"><use href="#down"/></svg></a>
+   </div>
   </div>
   <div class="transport">
-   <div class="cues">
-    <button class="disc" aria-label="Reproduzir o filme" data-play><svg class="ic"><use href="#play"/></svg></button>
-    <span id="now">01</span><div id="chapters" aria-label="Navegar entre cenas"></div><span class="of">05</span>
+   <button class="disc" aria-label="Reproduzir o filme" data-play><svg class="ic"><use href="#play"/></svg></button>
+   <div id="chapters" role="group" aria-label="Escolher uma cena">
+    <button aria-current="step"><img src="media/cena1.webp" alt=""><span><small>01</small>Chegada</span></button>
+    <button><img src="media/cena2.webp" alt=""><span><small>02</small>Enxágue</span></button>
+    <button><img src="media/cena3.webp" alt=""><span><small>03</small>Polimento</span></button>
+    <button><img src="media/cena4.webp" alt=""><span><small>04</small>Revelação</span></button>
    </div>
    <a href="#resultado" class="scrollHint"><i></i><span>Role para explorar</span></a>
-   <button id="som" aria-pressed="false"><i class="wave" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i><span>Som off</span></button>
+   <button id="som" aria-pressed="false" aria-label="Ativar trilha sonora"><i class="wave" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i><span>Som off</span></button>
   </div>
+  <span role="status" id="loadStatus"></span>
  </div>
 </section>
 
 <section id="resultado" class="section compare">
  <div class="eyebrow"><i class="slashes"></i>Antes e depois</div>
- <div class="sectionHead"><h2>Veja a <em>diferença.</em></h2><p>Arraste a linha sobre a pintura para comparar os dois acabamentos. <span class="orbit">Gire o carro para conferir cada ângulo.</span></p></div>
+ <div class="sectionHead"><h2>Veja a <em>diferença.</em></h2><p>Arraste a linha para revelar a pintura. <span class="orbit">Na vista 3D, gire o carro e compare o acabamento de qualquer ângulo.</span></p></div>
+ <div class="views" role="group" aria-label="Modo de comparação" hidden>
+  <button id="photo" aria-pressed="true">Fotografia</button>
+  <button id="orbit" aria-pressed="false"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M12 1 22 6.5v11L12 23 2 17.5v-11L12 1ZM2 6.5l10 5.7 10-5.7M12 12.2V23"/></svg>Explorar em 3D</button>
+ </div>
+ <span id="modelStatus" role="status"></span>
  <div class="inspection">
   <div id="viewer" style="--split:50%">
-   <img alt="Carro com a pintura limpa" class="clean" src="media/comparar-depois.webp" width="1536" height="816" loading="lazy">
-   <img alt="Carro com sujeira na pintura" class="dirty" src="media/comparar-antes.webp" width="1536" height="816" loading="lazy">
+   <img alt="Carro com a pintura limpa" class="clean" src="media/esmeralda.webp" width="1320" height="708" loading="lazy">
+   <img alt="Carro com sujeira na pintura" class="dirty" src="media/lama.webp" width="1320" height="708" loading="lazy">
+   <canvas id="car" aria-label="Modelo tridimensional com comparação dos acabamentos"></canvas>
    <div class="bar"><i><svg viewBox="0 0 28 20" class="ic"><path d="m9 4-6 6 6 6m10 0 6-6-6-6"/></svg></i></div>
    <input class="choose" aria-label="Porcentagem da imagem antes do tratamento" type="range" min="0" max="100" value="50">
    <div class="compareCtrl"><button data-fraction="100">Antes</button><button data-fraction="0">Depois</button></div>
   </div>
-  <div class="rotator orbit"><span class="micro">Girar 360°</span><button data-angle="-30" aria-label="Girar 30 graus à esquerda"><svg class="ic"><use href="#right"/></svg></button><input type="range" min="-180" max="180" value="0" id="angle" aria-label="Girar o carro em graus"><button data-angle="30" aria-label="Girar 30 graus à direita"><svg class="ic"><use href="#right"/></svg></button><button id="reset">Restaurar vista</button></div>
+  <div class="rotator orbit" hidden><span class="micro">Girar 360°</span><button data-angle="-30" aria-label="Girar 30 graus à esquerda"><svg class="ic"><use href="#right"/></svg></button><input type="range" min="-180" max="180" value="0" id="angle" aria-label="Girar o carro em graus"><button data-angle="30" aria-label="Girar 30 graus à direita"><svg class="ic"><use href="#right"/></svg></button><button id="reset">Restaurar vista</button></div>
  </div>
 </section>
 <section id="servicos" class="section">
@@ -109,7 +147,7 @@
  <div class="sectionHead"><h2>O que te <em>incomoda?</em></h2><p>Toque em uma área do carro para conhecer o cuidado indicado. Inclua na avaliação tudo o que quiser mostrar à equipe.</p></div>
  <div class="config">
   <div class="model">
-   <img loading="lazy" src="media/lateral.webp" width="1560" height="790" alt="Vista lateral do carro para seleção dos serviços">
+   <img loading="lazy" src="media/esmeralda.webp" width="1320" height="708" alt="Selecione as áreas de interesse na Ferrari verde">
    <div class="spots"></div>
   </div>
   <div id="selector" aria-label="Serviços disponíveis" role="group"></div>
@@ -126,7 +164,7 @@
  <img loading="lazy" src="media/equipe.webp" alt="Profissional inspecionando a pintura de um esportivo no estúdio Aspectus">
  <div><div class="eyebrow"><i class="slashes"></i>Quedas do Iguaçu · PR</div>
  <h2>Há mais de<br>20 anos<span>.</span></h2>
- <p>Fomos pioneiros em estética automotiva na cidade. Hoje, muitos clientes chegam com a chave de um carro novo depois de anos trazendo o anterior.</p>
+ <p>A Aspectus foi pioneira em estética automotiva em Quedas do Iguaçu. Hoje, muitos clientes chegam com a chave de um carro novo depois de anos trazendo o anterior.</p>
  <p>O primeiro passo continua o mesmo. Ouvimos o que incomoda você e examinamos cada peça sob a luz do estúdio. Só então indicamos o que vale a pena fazer.</p>
  <a href="#avaliacao" class="action outline" data-book>Agendar avaliação <svg class="ic"><use href="#up"/></svg></a></div>
 </section>
@@ -141,7 +179,7 @@
  </div>
 </section>
 <section id="avaliacao" class="story outro">
- <img loading="lazy" src="media/frente.webp" alt="Vista final da pintura verde sob a luz do estúdio">
+ <img loading="lazy" src="media/farol.webp" alt="Vista final da pintura verde sob a luz do estúdio">
  <div><div class="eyebrow"><i class="slashes"></i>Orçamento personalizado</div>
  <h2>Agora é a vez<br>do seu carro<span>.</span></h2>
  <p>Conte o que gostaria de recuperar e escolha o melhor dia para uma avaliação em Quedas do Iguaçu.</p>
@@ -152,7 +190,7 @@
 <footer>
  <div><a class="logo" href="#inicio" aria-label="Aspectus, início"><svg><use href="#logo"/></svg></a>
  <a class="top" href="#inicio">Voltar ao início <svg class="ic"><use href="#up"/></svg></a></div>
- <div><span>Projeto demonstrativo. Empresa e agendamentos fictícios.</span>
+ <div><span>Projeto demonstrativo com imagens geradas por IA. Empresa e agendamentos fictícios.</span>
  <span><a href="https://sketchfab.com/models/57bf6cc56931426e87494f554df1dab6" target="_blank" rel="noopener noreferrer">Ferrari 458 Italia</a> de vicent091036 via Three.js · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · Adaptada para a Aspectus.</span></div>
 </footer>
 <dialog id="book" aria-labelledby="bookTitle">

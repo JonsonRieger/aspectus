@@ -4,17 +4,15 @@ const hero=$('#filme'),stage=$('#stage'),canvas=$('#car'),header=$('header'),com
 const control=$('.hamburg'),reduce=matchMedia('(prefers-reduced-motion:reduce)')
 const bound=x=>Math.min(1,Math.max(0,x))
 const smooth=x=>{x=bound(x);return x*x*(3-2*x)}
-const points=[0,.229,.446,.715,1],threshold=[0,.153,.353,.593,.842,1.12]
-const names=['A chegada','As rodas','A lavagem','A inspeção','O resultado']
-let engine,qaMode=false,playing=false,progress=0,preview=false,clickTime=null,cue=-1,raf=0,initialized=false
-let split=.5,angle=-135
-const buttons=names.map((name,i)=>{
- const button=document.createElement('button')
- button.ariaLabel='Cena '+(i+1)+' · '+name
- button.addEventListener('click',()=>{stop();jump(points[i])})
- $('#chapters').append(button)
- return button
-})
+const starts=[0,8,16,19,27],total=starts.at(-1),shots=$$('.shot'),videos=$$('.shot video'),buttons=$$('#chapters button')
+const playButtons=$$('[data-play]'),notice=$('#loadStatus')
+const lightData=navigator.connection?.saveData
+let index=-1,time=0,playing=false,raf=0,wait=0,desired=0,wantsOrbit=false
+let split=.5,angle=-135,engine=null,orbital=false,paint=true
+const length=()=>hero.offsetHeight-stage.offsetHeight
+const scrollTime=()=>bound(scrollY/Math.max(1,length()))*total
+const sceneAt=t=>Math.min(3,starts.findLastIndex(x=>t>=x))
+function request(){if(!raf)raf=requestAnimationFrame(tick)}
 function openMenu(open){
  header.classList.toggle('open',open)
  control.setAttribute('aria-expanded',String(open))
@@ -22,9 +20,6 @@ function openMenu(open){
  if(open)stop()
 }
 control.onclick=()=>openMenu(!header.classList.contains('open'))
-function active(anchor){
- for(const link of $$('nav a'))link.classList.toggle('current',link.hash===anchor)
-}
 for(const a of $$('a[href^="#"]:not([data-book])'))a.addEventListener('click',e=>{
  if(!a.hash)return
  const target=$(a.hash)
@@ -33,126 +28,231 @@ for(const a of $$('a[href^="#"]:not([data-book])'))a.addEventListener('click',e=
  if(location.hash!==a.hash)history.pushState(null,'',a.hash)
  target.scrollIntoView({behavior:reduce.matches?'instant':'smooth',block:'start'})
  if(a.classList.contains('skip')){target.tabIndex=-1;target.focus({preventScroll:true})}
+ if(reduce.matches&&(a.hash==='#inicio'||a.hash==='#filme'))position(0)
 })
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&header.classList.contains('open')){openMenu(false);control.focus()}})
-const length=()=>hero.offsetHeight-stage.offsetHeight
-function jump(p){scrollTo({top:Math.round(bound(p)*length()),behavior:'instant'});request()}
-function stop(){
- if(!playing)return
- playing=false;clickTime=null;setButtons(false)
+
+// Os cortes seguem o relógio do vídeo, em 24 fps.
+function load(i){
+ const v=videos[i]
+ if(!v||v.hasAttribute('src'))return
+ v.preload='auto'
+ v.src=v.dataset.src
 }
-function setButtons(on){
- for(const b of $$('[data-play]')){
+function status(text=''){
+ clearTimeout(wait)
+ notice.textContent=''
+ if(text)wait=setTimeout(()=>{notice.textContent=text},660)
+}
+function seek(){
+ const v=videos[index]
+ if(!v||!v.readyState||playing||v.seeking||v.error)return
+ if(Math.abs(v.currentTime-desired)>.018){
+  v.currentTime=desired
+ }else{
+  if(v.readyState>=2&&time>0)v.classList.add('loaded')
+  status()
+ }
+}
+function buttonsState(on){
+ for(const b of playButtons){
   b.querySelector('use').setAttribute('href',on?'#pause':'#play')
-  b.ariaLabel=on?'Pausar o filme':'Reproduzir o filme'
+  b.ariaLabel=on?'Pausar o filme':time>26.95?'Rever o filme':time>0?'Continuar o filme':'Reproduzir o filme'
   if(b.querySelector('b'))b.querySelector('b').textContent=on?'Pausar':'Ver filme'
  }
 }
-for(const b of $$('[data-play]'))b.onclick=()=>{
- if(playing){stop();return}
- if(progress>.997)progress=0
- setButtons(true);playing=true;clickTime=null;request()
+function stop(){
+ if(!playing)return
+ playing=false
+ videos.forEach(v=>v.pause())
+ buttonsState(false)
+ status()
+ request()
 }
-function title(p){
- const i=threshold.findLastIndex(n=>n<=p)
- if(cue!==i){
-  cue=i;music.cue(i)
-  $('#now').textContent='0'+(i+1)
-  stage.classList.toggle('ongoing',i!==0)
-  for(let k=0;k<chapters.length;k++){
-   chapters[k].classList.toggle('active',k===i)
-   chapters[k].inert=k!==i
-   buttons[k].setAttribute('aria-current',k===i?'step':'false')
-   buttons[k].style.setProperty('--p',k<=i?'1':'0')
+function playError(i){
+ if(i!==index)return
+ stop()
+ status(videos[i].error?'Cena indisponível. Use os capítulos para continuar.':'Toque para continuar a reprodução.')
+}
+function playCurrent(){
+ const i=index,v=videos[i]
+ v.muted=true
+ status('Preparando cena…')
+ if(v.error){playError(i);return}
+ if(v.readyState&&Math.abs(v.currentTime-desired)>.035)v.currentTime=desired
+ v.play().catch(e=>{if(playing&&e.name!=='AbortError')playError(i)})
+}
+for(const [i,v] of videos.entries()){
+ v.addEventListener('loadedmetadata',()=>{
+  if(index===i&&Math.abs(v.currentTime-desired)>.018)v.currentTime=desired
+ })
+ v.addEventListener('loadeddata',()=>{
+  if(i===index&&!playing)seek()
+ })
+ v.addEventListener('seeked',()=>{if(i===index)seek()})
+ v.addEventListener('playing',()=>{if(i===index){v.classList.add('loaded');status()}})
+ v.addEventListener('waiting',()=>{if(i===index&&playing)status('Preparando cena…')})
+ v.addEventListener('error',()=>playError(i))
+ v.addEventListener('ended',()=>{
+  if(!playing||index!==i)return
+  if(i===3){stop();position(total,true);music.suspend();return}
+  position(starts[i+1],true)
+  playCurrent()
+ })
+}
+function visuals(t){
+ const x=starts[index],end=starts[index+1]
+ const intro=1-smooth((t-.85)/1.1)
+ const details=index===0?smooth((t-2.3)/1.3):index===3?smooth((t-21.5)/1.8):smooth((t-x)/.26)
+ const alpha=details*(index===3?1:1-smooth((t-end+.47)/.47))
+ stage.style.setProperty('--intro',intro)
+ stage.style.setProperty('--detail',alpha)
+ stage.classList.toggle('ongoing',intro<.5||playing)
+ const captions=[intro,0,0,0,0]
+ captions[index+1]=alpha
+ for(let i=0;i<chapters.length;i++){
+  const val=captions[i],node=chapters[i]
+  if(node.style.opacity!==String(val)){
+   node.style.opacity=val
+   node.style.transform=val===1?'none':'translateY('+((1-val)*(i?12:-16))+'px)'
+   node.classList.toggle('active',val>.5)
+   if(val<=.5&&node.contains(document.activeElement)&&playing)$('.disc').focus({preventScroll:true})
+   node.inert=val<=.5
   }
  }
- let right=0
- for(let j=0;j<chapters.length;j++){
-  const node=chapters[j],s=threshold[j],e=threshold[j+1]
-  const enter=j===0?1:smooth((p-s)/.041),exit=smooth((p-e+.04)/.04)
-  const alpha=enter-exit
-  node.style.opacity=alpha
-  node.style.transform=alpha===1?'none':'translateY('+((1-enter)*24-exit*18)+'px)'
-  if(j===1||j===3)right+=alpha
+ for(let i=0;i<4;i++)buttons[i].style.setProperty('--p',bound((t-starts[i])/(starts[i+1]-starts[i])))
+ if(!index)stage.style.setProperty('--track',(96-46*smooth(t/5.3))+'%')
+ if(index===3)shots[3].classList.toggle('showLast',t>23)
+ if(!playing)$('.disc').ariaLabel=t>26.95?'Rever o filme':t>0?'Continuar o filme':'Reproduzir o filme'
+}
+function position(t,writeScroll=false){
+ const next=sceneAt(t),changed=next!==index
+ time=t
+ const duration=starts[next+1]-starts[next]
+ desired=Math.max(0,Math.min(t-starts[next],duration-1/24))
+ if(changed){
+  index=next
+  stage.dataset.scene=String(index)
+  for(let i=0;i<4;i++){
+   if(i!==index)videos[i].pause()
+   shots[i].classList.toggle('active',i===index)
+   buttons[i].setAttribute('aria-current',i===index?'step':'false')
+  }
+  music.cue([0,2,3,4][index])
+  status()
+  if(Math.abs(videos[index].currentTime-desired)>.23)videos[index].classList.remove('loaded')
  }
- stage.style.setProperty('--right',right)
- stage.style.setProperty('--soap',smooth((p-.286)/.08)-smooth((p-.526)/.073))
+ if(playing||t>0){
+  load(index)
+  if(!lightData&&(playing||desired>duration*.28))load(index+1)
+  if(!lightData&&changed&&index>0&&desired<.8)load(index-1)
+ }
+ if(!playing){
+  if(t===0){videos[0].classList.remove('loaded');if(!videos[0].error)status()}
+  else if(videos[index].error){if(changed)playError(index)}
+  else seek()
+ }
+ visuals(t)
+ if(writeScroll&&!reduce.matches)scrollTo({top:Math.round(t/total*length()),behavior:'instant'})
 }
-function render(p,qa=false){
- progress=bound(p)
- title(progress)
- return engine.draw(progress,{qa})
+for(const [i,b] of buttons.entries()){
+ b.onclick=()=>{
+  stop()
+  position(starts[i]+(i ? .09 : 0),true)
+  request()
+ }
 }
-function tick(now){
+for(const b of playButtons)b.onclick=()=>{
+ if(playing){stop();return}
+ const t=time>26.95?0:time
+ if(videos[index].error){videos[index].removeAttribute('src');videos[index].load()}
+ playing=true
+ position(t,true)
+ buttonsState(true);playCurrent();request()
+}
+const sections=[$('#aspectus'),$('#servicos'),compare],navLinks=$$('nav a')
+let link='',lastPosition=-1
+function tick(){
  raf=0
- const position=scrollY
  const end=length()
- const section=['#aspectus','#servicos','#resultado'].find(k=>$(k).getBoundingClientRect().top<innerHeight*.38)
- active(section||'#filme')
- header.classList.toggle('solid',position>Math.max(60,end+30))
- if(!engine||qaMode||reduce.matches||!initialized)return
+ if(scrollY!==lastPosition){
+  lastPosition=scrollY
+  const now=sections.find(el=>el.getBoundingClientRect().top<innerHeight*.38)?.id||'filme'
+  if(link!==now){link=now;for(const a of navLinks)a.classList.toggle('current',a.hash==='#'+now)}
+  header.classList.toggle('solid',scrollY>Math.max(50,end+30))
+  if(scrollY>end+stage.offsetHeight*.66){stop();music.suspend()}
+ }
  if(playing){
-  const dt=clickTime===null?0:Math.min(now-clickTime,85);clickTime=now
-  progress=bound(progress+dt/23800)
-  scrollTo({top:Math.round(progress*end),behavior:'instant'})
-  if(progress>=1)stop()
-  else request()
+  const v=videos[index]
+  if(v.readyState>=2&&!v.seeking&&!v.ended){
+   const t=starts[index]+Math.min(v.currentTime,starts[index+1]-starts[index]-.001)
+   if(Math.abs(t-time)>.006)position(t,true)
+  }
+  request()
+ }else if(!reduce.matches&&scrollY<end+stage.offsetHeight){
+  const t=scrollTime()
+  if(Math.abs(time-t)>.001)position(t)
  }
- const comp=$('#viewer')
- const next=comp&&position>end+stage.offsetHeight*.36
- if(Boolean(next)!==preview){
-  preview=!!next
-  const box=$('#screen')
-  if(preview){
-   // Preserve exatamente o quadro final enquanto a mesma GPU assume o comparador.
-   render(1)
-   const still=document.createElement('canvas')
-   still.id='closing';still.setAttribute('aria-hidden','true')
-   still.width=canvas.width;still.height=canvas.height
-   still.getContext('2d')?.drawImage(canvas,0,0);box.append(still)
-  }else $('#closing')?.remove()
-  box.classList.toggle('vacant',preview)
-  ;(preview?comp:$('#screen')).append(canvas)
+ if(orbital&&engine&&paint){
+  engine.draw(1,{split,angle})
+  paint=false
  }
- if(preview){
-  const rect=comp.getBoundingClientRect()
-  if(rect.bottom>0&&rect.top<innerHeight)engine.draw(1,{split,angle})
- }else render(playing?progress:Math.round(bound(position/Math.max(end,1))*100000)/100000)
 }
-function request(){if(!raf&&!qaMode)raf=requestAnimationFrame(tick)}
-function degrade(){
- $('#closing')?.remove()
- if(preview){preview=false;$('#screen').classList.remove('vacant');$('#screen').append(canvas)}
- initialized=false;stop();document.body.classList.remove('ready')
- hero.removeAttribute('data-dirigida')
- title(0);openMenu(false)
+function layout(){
+ hero.toggleAttribute('data-dirigida',!reduce.matches)
+ lastPosition=-1;paint=true;request()
 }
-function ready(){
- if(reduce.matches||!engine)return
- initialized=true;hero.setAttribute('data-dirigida','');document.body.classList.add('ready')
- tick(performance.now())
- if(new URLSearchParams(location.search).has('qa'))window.__LANDIA__={filme:{
-  seek(p){stop();qaMode=true;preview=false;$('#closing')?.remove();$('#screen').classList.remove('vacant');if(canvas.parentNode!==$('#screen'))$('#screen').append(canvas);return render(p,true)},
-  resume(){qaMode=false;request()}
- }}
-}
-async function boot(){
- if(reduce.matches)return
- if(!document.createElement('canvas').getContext('webgl2'))return
- hero.setAttribute('data-dirigida','')
- try{
-  const mod=await import('./cena.js')
-  engine=await mod.iniciar(canvas);ready()
- }catch(e){degrade();console.warn('Vista acessível',e.message)}
-}
-reduce.addEventListener('change',()=>{if(reduce.matches)degrade();else if(engine)ready();else boot()})
-canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();degrade()})
-canvas.addEventListener('webglcontextrestored',ready)
-for(let evt of ['resize','scroll','pageshow'])addEventListener(evt,request,{passive:true})
-for(let evt of ['wheel','touchmove','keydown'])addEventListener(evt,stop,{passive:true})
+reduce.addEventListener('change',()=>{stop();layout();position(0)})
+addEventListener('resize',layout,{passive:true})
+for(const evt of ['scroll','pageshow'])addEventListener(evt,request,{passive:true})
+for(const evt of ['wheel','touchmove'])addEventListener(evt,stop,{passive:true})
+addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','PageUp','PageDown','Home','End','Escape'].includes(e.key))stop()})
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();music.suspend()}else request()})
-title(0);request();boot()
+document.body.classList.add('ready')
+layout();position(0);request()
+if(!reduce.matches&&!lightData&&scrollY<innerHeight){
+ const prepare=()=>{if(!reduce.matches&&scrollY<innerHeight)load(0)}
+ if(window.requestIdleCallback)requestIdleCallback(prepare,{timeout:1500});else setTimeout(prepare,600)
+}
 
+// O comparador só ocupa a GPU quando o visitante abre o modo orbital.
+const views=$('.views'),photo=$('#photo'),orbit=$('#orbit'),msg=$('#modelStatus')
+function mode(active){
+ orbital=active;paint=true
+ $('#viewer').classList.toggle('interactive',active)
+ photo.setAttribute('aria-pressed',String(!active))
+ orbit.setAttribute('aria-pressed',String(active))
+ $('.rotator').hidden=!active
+ request()
+}
+function lightMode(){
+ msg.textContent='A vista 3D está indisponível neste navegador. A comparação em fotografia continua ativa.'
+ mode(false);views.hidden=true
+ $('.sectionHead .orbit').hidden=true
+}
+photo.onclick=()=>{wantsOrbit=false;mode(false);msg.textContent=''}
+orbit.onclick=async()=>{
+ if(orbital)return
+ wantsOrbit=true
+ if(!engine){
+  orbit.setAttribute('aria-busy','true');orbit.disabled=true
+  msg.textContent='Carregando a Ferrari em 3D…'
+  try{
+   const mod=await import('./cena.js')
+   engine=await mod.iniciar(canvas)
+   msg.textContent=''
+  }catch{lightMode();return}
+  finally{orbit.removeAttribute('aria-busy');orbit.disabled=false}
+ }
+ if(wantsOrbit){
+  mode(true)
+  const box=$(".inspection")
+  if(box.getBoundingClientRect().bottom>innerHeight)box.scrollIntoView({block:"end",behavior:reduce.matches?"instant":"smooth"})
+ }
+}
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lightMode()})
+canvas.addEventListener('webglcontextrestored',()=>{views.hidden=false;msg.textContent='';$('.sectionHead .orbit').hidden=false})
+views.hidden=false
 const fraction=$('.choose'),rotation=$('#angle')
 function comparePaint(){
  split=Number(fraction.value)*.01
@@ -160,7 +260,7 @@ function comparePaint(){
  fraction.setAttribute('aria-valuetext',fraction.value+'% antes, '+(100-fraction.value)+'% depois')
  angle=Number(rotation.value)-135
  rotation.setAttribute('aria-valuetext',rotation.value+' graus')
- request()
+ paint=true;request()
 }
 fraction.oninput=rotation.oninput=comparePaint
 for(const b of $$('[data-fraction]'))b.onclick=()=>{fraction.value=b.dataset.fraction;comparePaint()}
@@ -172,13 +272,13 @@ for(const b of $$('[data-angle]'))b.onclick=()=>{
 $('#reset').onclick=()=>{rotation.value=0;fraction.value=50;comparePaint()}
 comparePaint()
 const services=[
- ['Pintura opaca','Polimento técnico','O reflexo perdeu a definição? Buscamos recuperar o brilho com a combinação de boina e composto indicada para o verniz.','macro',25,47],
- ['Amassados','Martelinho de ouro','Em pequenas deformações com a pintura intacta, avaliamos a recuperação da chapa sem repintar a peça.','dent',47,59],
- ['Interior','Higienização interna','Limpamos bancos, carpetes e áreas de contato com produtos adequados ao couro, ao tecido e aos plásticos.','seat',53,35],
- ['Rodas','Limpeza de rodas','Removemos resíduos de freio e tratamos a face, o interior das rodas e os pneus conforme o acabamento.','wheel',80,64],
- ['Riscos e marcas','Proteção com PPF','Verificamos a profundidade dos riscos e a correção possível. A película transparente ajuda a proteger as áreas mais expostas do carro.','film',13,60],
- ['Proteção','Vitrificação','Preparamos a pintura e aplicamos uma camada cerâmica para facilitar a lavagem e preservar o acabamento.','drops',70,43],
- ['Sujeira externa','Lavagem técnica','Pré-lavagem com espuma, limpeza cuidadosa das frestas e secagem com microfibra para evitar marcas na pintura.','foam',89,42]
+ ['Pintura opaca','Polimento técnico','O reflexo perdeu a definição? Buscamos recuperar o brilho com a combinação de boina e composto indicada para o verniz.','macro',32,49],
+ ['Amassados','Martelinho de ouro','Em pequenas deformações com a pintura intacta, avaliamos a recuperação da chapa sem repintar a peça.','dent',75,58],
+ ['Interior','Higienização interna','Limpamos bancos, carpetes e áreas de contato com produtos adequados ao couro, ao tecido e aos plásticos.','seat',56,34],
+ ['Rodas','Limpeza de rodas','Removemos resíduos de freio e tratamos a face, o interior das rodas e os pneus conforme o acabamento.','wheel',59,72],
+ ['Riscos e marcas','Proteção com PPF','Verificamos a profundidade dos riscos e a correção possível. A película transparente ajuda a proteger as áreas mais expostas do carro.','film',20,67],
+ ['Proteção','Vitrificação','Preparamos a pintura e aplicamos uma camada cerâmica para facilitar a lavagem e preservar o acabamento.','drops',85,41],
+ ['Sujeira externa','Lavagem técnica','Pré-lavagem com espuma, limpeza cuidadosa das frestas e secagem com microfibra para evitar marcas na pintura.','foam',81,71]
 ]
 const chosen=new Set()
 let selected=0
@@ -200,7 +300,7 @@ function show(i){
  $('.svcNo').textContent='0'+(i+1)+' / 0'+services.length
  const tile={dent:'0 0',seat:'100% 0',film:'0 100%'}[img]
  const photo=$('.svcPhoto')
- const images={services:'media/services.webp',macro:'media/pintura.webp',foam:'media/foam.webp',wheel:'media/wheel.webp',drops:'media/drops.webp'}
+ const images={services:'media/services.webp',macro:'media/verniz.webp',foam:'media/espuma.webp',wheel:'media/wheel.webp',drops:'media/drops.webp'}
  photo.style.backgroundImage='url("'+images[tile?'services':img]+'")'
  photo.style.backgroundPosition=tile||'center';photo.classList.toggle('tile',!!tile)
 

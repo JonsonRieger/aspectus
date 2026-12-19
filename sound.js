@@ -40,7 +40,7 @@ export function soundTrack(btn){
   if(!enabled)return
   enabled=false;clearInterval(timer)
   bus.gain.setTargetAtTime(0,ctx.currentTime,.035)
-  btn.setAttribute('aria-pressed','false');btn.lastElementChild.textContent='Som off'
+  btn.setAttribute('aria-label','Ativar trilha sonora');btn.setAttribute('aria-pressed','false');btn.lastElementChild.textContent='Som off'
   setTimeout(()=>{if(!enabled)ctx.suspend()},250)
  }
  if(!window.AudioContext)btn.hidden=true
@@ -55,7 +55,7 @@ export function soundTrack(btn){
    }
    await ctx.resume();bus.gain.setTargetAtTime(.64,ctx.currentTime,.015)
    enabled=true;seq=0;cue(chapter);score();timer=setInterval(score,390)
-   btn.setAttribute('aria-pressed','true');btn.lastElementChild.textContent='Som on'
+   btn.setAttribute('aria-label','Desativar trilha sonora');btn.setAttribute('aria-pressed','true');btn.lastElementChild.textContent='Som on'
   }catch{btn.hidden=true}
  }
  return {cue,suspend}
