@@ -4,7 +4,7 @@ Página demonstrativa de um estúdio de estética automotiva em Quedas do Iguaç
 
 ## Como abrir
 
-A pasta é um projeto estático completo. Para publicar na Vercel, importe o repositório na raiz com a opção **Other**, sem instalação e sem etapa de compilação. Para testar localmente, execute `python -m http.server 4173 --bind 127.0.0.1` na raiz do projeto e abra [a página](http://127.0.0.1:4173/). A versão portátil **Aspectus-V3.html**, entregue separadamente, abre direto no navegador e funciona sem rede.
+A pasta é um projeto estático completo. Para publicar na Vercel, importe o repositório na raiz com a opção **Other**, sem instalação e sem etapa de compilação. Para testar localmente, execute `python -m http.server 4173 --bind 127.0.0.1` na raiz do projeto e abra [a página](http://127.0.0.1:4173/). A versão portátil antiga não inclui a atualização da rolagem para celular.
 
 ## Como explorar
 
@@ -12,7 +12,13 @@ A pasta é um projeto estático completo. Para publicar na Vercel, importe o rep
 - Ative **Som** para ouvir a trilha original sintetizada por Web Audio. A página inicia silenciosa. As faixas sonoras geradas separadamente pelo Flow foram omitidas para manter uma trilha contínua.
 - Em **Antes e depois**, arraste a linha na imagem ou use as setas do teclado. **Explorar em 3D** carrega o modelo somente a pedido. O segundo controle gira a câmera. A comparação fotográfica continua disponível onde WebGL 2 não funciona.
 - Selecione as áreas do veículo em **Serviços**, combine os cuidados e abra **Solicitar orçamento**. A simulação permite revisar e baixar um resumo local.
-- A preferência do sistema por movimento reduzido desliga o avanço por rolagem. Os capítulos e o filme continuam disponíveis por comando explícito. A primeira imagem e as referências de cena permanecem visíveis se o vídeo não puder ser decodificado.
+- Com movimento reduzido no sistema, a sequência por rolagem começa desativada. Use **Animar ao rolar** para ativá-la nesta página. Os capítulos e a reprodução por toque continuam disponíveis.
+
+## Rolagem no celular
+
+Em telas de toque e janelas estreitas, a página compõe o filme em um canvas. Os arquivos em `media/toque/` derivam dos mesmos 648 quadros da montagem a 24 fps. Cada folha WebP numerada contém 12 quadros de 640 × 360, dispostos em quatro colunas. As folhas leves `rapido-*` trazem um quadro a cada quatro para o início do gesto, a navegação rápida e a espera pela folha detalhada. A página busca os blocos próximos e limita a memória. Não precisa iniciar um player para rolar. No modo de economia de dados, o carregamento começa por demanda.
+
+**Ver filme** usa os MP4 em 720p. Quando a reprodução é impedida ou fica sem resposta, o relógio da animação pode continuar com os quadros locais do site. O desktop continua usando o vídeo original durante a rolagem. Se trocar as cenas, atualize também os pacotes, os tempos em `main.js` e os respectivos pôsteres.
 
 ## Montagem
 
@@ -32,7 +38,8 @@ Os cortes ligam quatro tomadas distintas. Na última, a direção da câmera e a
 1. Reproduza o filme, volte para o segundo capítulo e role até o primeiro. Confira a ordem e o retorno aos quadros anteriores.
 2. Abra a comparação, mude a divisão e gire a câmera em 3D. Use **Restaurar vista** e volte à fotografia.
 3. Inclua dois serviços na avaliação. Simule uma visita, volte para conferir os dados e baixe o resumo.
-4. Repita em tela estreita, com redução de movimento e com a versão portátil sem rede.
+4. Repita com toque em retrato e paisagem, com movimento reduzido e depois com **Animar ao rolar**.
+5. Bloqueie as requisições MP4 e teste de novo. Role nos dois sentidos, confira o quadro do canvas em cada cena, reproduza os 27 segundos e teste o reinício.
 
 O projeto foi exercitado no Chrome, em janelas de computador e com emulação de celular. A fluidez depende da rede e do dispositivo. Navegadores móveis físicos não foram testados.
 

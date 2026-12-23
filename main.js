@@ -1,17 +1,42 @@
+import {sequencia} from './toque.js'
 import {soundTrack} from './sound.js'
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)]
 const hero=$('#filme'),stage=$('#stage'),canvas=$('#car'),header=$('header'),compare=$('#resultado'),music=soundTrack($('#som')),chapters=$$('.chapter')
 const control=$('.hamburg'),reduce=matchMedia('(prefers-reduced-motion:reduce)')
 const bound=x=>Math.min(1,Math.max(0,x))
 const smooth=x=>{x=bound(x);return x*x*(3-2*x)}
-const starts=[0,8,16,19,27],total=starts.at(-1),shots=$$('.shot'),videos=$$('.shot video'),buttons=$$('#chapters button')
+const starts=[0,8,16,19,27],total=starts[starts.length-1],shots=$$('.shot'),videos=$$('.shot video'),buttons=$$('#chapters button')
 const playButtons=$$('[data-play]'),notice=$('#loadStatus')
 const lightData=navigator.connection?.saveData
 let index=-1,time=0,playing=false,raf=0,wait=0,desired=0,wantsOrbit=false
 let split=.5,angle=-135,engine=null,orbital=false,paint=true
 const length=()=>hero.offsetHeight-stage.offsetHeight
 const scrollTime=()=>bound(scrollY/Math.max(1,length()))*total
-const sceneAt=t=>Math.min(3,starts.findLastIndex(x=>t>=x))
+// O mesmo relógio de 27 s para mouse, gestos e reprodução.
+function sceneAt(t){
+ for(let i=shots.length-1;i>0;i--)if(t>=starts[i])return i
+ return 0
+}
+const motion=$('#motion')
+let scrollEnabled=!reduce.matches,frames=null,byFrames=false,clockTime=0,stall=0
+function useFrames(){
+ if(!frames)return
+ clearTimeout(stall)
+ byFrames=true
+ clockTime=performance.now()
+ for(const v of videos)v.pause()
+ status()
+ frames.show(time,index,playing)
+ request()
+}
+function mediaFallback(){
+ frames=null
+ byFrames=false
+ position(time)
+ if(playing)playCurrent()
+}
+const touch=matchMedia('(pointer: coarse)').matches||navigator.maxTouchPoints>0||innerWidth<=820
+if(touch)frames=sequencia(shots,starts,lightData,mediaFallback)
 function request(){if(!raf)raf=requestAnimationFrame(tick)}
 function openMenu(open){
  header.classList.toggle('open',open)
@@ -26,9 +51,9 @@ for(const a of $$('a[href^="#"]:not([data-book])'))a.addEventListener('click',e=
  if(!target)return
  e.preventDefault();openMenu(false);stop()
  if(location.hash!==a.hash)history.pushState(null,'',a.hash)
- target.scrollIntoView({behavior:reduce.matches?'instant':'smooth',block:'start'})
+ target.scrollIntoView({behavior:reduce.matches?'auto':'smooth',block:'start'})
  if(a.classList.contains('skip')){target.tabIndex=-1;target.focus({preventScroll:true})}
- if(reduce.matches&&(a.hash==='#inicio'||a.hash==='#filme'))position(0)
+ if(!scrollEnabled&&(a.hash==='#inicio'||a.hash==='#filme'))position(0)
 })
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&header.classList.contains('open')){openMenu(false);control.focus()}})
 
@@ -36,6 +61,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&header.classList.co
 function load(i){
  const v=videos[i]
  if(!v||v.hasAttribute('src'))return
+ v.muted=true;v.playsInline=true
  v.preload='auto'
  v.src=v.dataset.src
 }
@@ -46,7 +72,7 @@ function status(text=''){
 }
 function seek(){
  const v=videos[index]
- if(!v||!v.readyState||playing||v.seeking||v.error)return
+ if(frames||!v||!v.readyState||playing||v.seeking||v.error)return
  if(Math.abs(v.currentTime-desired)>.018){
   v.currentTime=desired
  }else{
@@ -64,6 +90,8 @@ function buttonsState(on){
 function stop(){
  if(!playing)return
  playing=false
+ clearTimeout(stall)
+ byFrames=false
  videos.forEach(v=>v.pause())
  buttonsState(false)
  status()
@@ -71,30 +99,48 @@ function stop(){
 }
 function playError(i){
  if(i!==index)return
+ if(frames){
+  if(playing)useFrames()
+  else if(time>0)frames.show(time,index)
+  return
+ }
  stop()
  status(videos[i].error?'Cena indisponível. Use os capítulos para continuar.':'Toque para continuar a reprodução.')
+}
+function checkPlayback(i){
+ clearTimeout(stall)
+ if(frames)stall=setTimeout(()=>{
+  if(i===index&&playing&&!byFrames)useFrames()
+ },1450)
 }
 function playCurrent(){
  const i=index,v=videos[i]
  v.muted=true
+ checkPlayback(i)
  status('Preparando cena…')
  if(v.error){playError(i);return}
  if(v.readyState&&Math.abs(v.currentTime-desired)>.035)v.currentTime=desired
- v.play().catch(e=>{if(playing&&e.name!=='AbortError')playError(i)})
+ v.play().catch(()=>{if(playing&&!byFrames)playError(i)})
 }
 for(const [i,v] of videos.entries()){
  v.addEventListener('loadedmetadata',()=>{
-  if(index===i&&Math.abs(v.currentTime-desired)>.018)v.currentTime=desired
+  if(index===i&&(!frames||playing&&!byFrames)&&Math.abs(v.currentTime-desired)>.018)v.currentTime=desired
  })
  v.addEventListener('loadeddata',()=>{
   if(i===index&&!playing)seek()
  })
  v.addEventListener('seeked',()=>{if(i===index)seek()})
- v.addEventListener('playing',()=>{if(i===index){v.classList.add('loaded');status()}})
- v.addEventListener('waiting',()=>{if(i===index&&playing)status('Preparando cena…')})
+ v.addEventListener('playing',()=>{
+  if(i!==index||!playing||byFrames){v.pause();return}
+  clearTimeout(stall)
+  v.classList.add('loaded')
+  if(frames)frames.hide()
+  status()
+ })
+ v.addEventListener('waiting',()=>{if(i===index&&playing&&!byFrames){checkPlayback(i);status('Preparando cena…')}})
  v.addEventListener('error',()=>playError(i))
  v.addEventListener('ended',()=>{
-  if(!playing||index!==i)return
+  if(!playing||byFrames||index!==i)return
   if(i===3){stop();position(total,true);music.suspend();return}
   position(starts[i+1],true)
   playCurrent()
@@ -142,18 +188,22 @@ function position(t,writeScroll=false){
   status()
   if(Math.abs(videos[index].currentTime-desired)>.23)videos[index].classList.remove('loaded')
  }
- if(playing||t>0){
+ if(frames&&(!playing||byFrames)){
+  // O toque desenha os quadros reais sem depender de play(), autoplay ou seeked.
+  if(t===0&&!playing){frames.hide();videos[0].classList.remove('loaded')}
+  else frames.show(t,index,playing)
+ }else if(playing||t>0){
   load(index)
   if(!lightData&&(playing||desired>duration*.28))load(index+1)
   if(!lightData&&changed&&index>0&&desired<.8)load(index-1)
  }
- if(!playing){
+ if(!playing&&!frames){
   if(t===0){videos[0].classList.remove('loaded');if(!videos[0].error)status()}
   else if(videos[index].error){if(changed)playError(index)}
   else seek()
  }
  visuals(t)
- if(writeScroll&&!reduce.matches)scrollTo({top:Math.round(t/total*length()),behavior:'instant'})
+ if(writeScroll&&scrollEnabled)scrollTo(0,Math.round(t/total*length()))
 }
 for(const [i,b] of buttons.entries()){
  b.onclick=()=>{
@@ -167,6 +217,7 @@ for(const b of playButtons)b.onclick=()=>{
  const t=time>26.95?0:time
  if(videos[index].error){videos[index].removeAttribute('src');videos[index].load()}
  playing=true
+ byFrames=false
  position(t,true)
  buttonsState(true);playCurrent();request()
 }
@@ -177,19 +228,26 @@ function tick(){
  const end=length()
  if(scrollY!==lastPosition){
   lastPosition=scrollY
+  inFilm=scrollY<end
   const now=sections.find(el=>el.getBoundingClientRect().top<innerHeight*.38)?.id||'filme'
   if(link!==now){link=now;for(const a of navLinks)a.classList.toggle('current',a.hash==='#'+now)}
   header.classList.toggle('solid',scrollY>Math.max(50,end+30))
   if(scrollY>end+stage.offsetHeight*.66){stop();music.suspend()}
  }
- if(playing){
+ if(playing&&byFrames){
+  const now=performance.now(),elapsed=Math.min(100,now-clockTime)
+  clockTime=now
+  position(Math.min(total,time+elapsed/1000),true)
+  if(time>=total){stop();music.suspend()}
+  else request()
+ }else if(playing){
   const v=videos[index]
   if(v.readyState>=2&&!v.seeking&&!v.ended){
    const t=starts[index]+Math.min(v.currentTime,starts[index+1]-starts[index]-.001)
    if(Math.abs(t-time)>.006)position(t,true)
   }
   request()
- }else if(!reduce.matches&&scrollY<end+stage.offsetHeight){
+ }else if(scrollEnabled&&scrollY<end+stage.offsetHeight){
   const t=scrollTime()
   if(Math.abs(time-t)>.001)position(t)
  }
@@ -198,11 +256,30 @@ function tick(){
   paint=false
  }
 }
+let lastWidth=innerWidth,inFilm=false
 function layout(){
- hero.toggleAttribute('data-dirigida',!reduce.matches)
+ const turned=touch&&lastWidth!==innerWidth
+ lastWidth=innerWidth
+ hero.toggleAttribute('data-dirigida',scrollEnabled)
+ if(turned&&inFilm&&scrollEnabled&&time>0&&time<total)scrollTo(0,Math.round(time/total*length()))
+ motion.hidden=!reduce.matches
+ motion.setAttribute('aria-pressed',String(scrollEnabled))
+ motion.textContent=scrollEnabled?'Desativar animações':'Animar ao rolar'
  lastPosition=-1;paint=true;request()
 }
-reduce.addEventListener('change',()=>{stop();layout();position(0)})
+function setMotion(on){
+ stop()
+ const visible=scrollY<length()+stage.offsetHeight
+ const before=compare.getBoundingClientRect().top
+ scrollEnabled=on
+ layout()
+ if(visible)position(0,true)
+ else scrollBy(0,compare.getBoundingClientRect().top-before)
+}
+motion.onclick=()=>setMotion(!scrollEnabled)
+const preference=()=>setMotion(!reduce.matches)
+if(reduce.addEventListener)reduce.addEventListener('change',preference)
+else reduce.addListener(preference)
 addEventListener('resize',layout,{passive:true})
 for(const evt of ['scroll','pageshow'])addEventListener(evt,request,{passive:true})
 for(const evt of ['wheel','touchmove'])addEventListener(evt,stop,{passive:true})
@@ -211,7 +288,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();mus
 document.body.classList.add('ready')
 layout();position(0);request()
 if(!reduce.matches&&!lightData&&scrollY<innerHeight){
- const prepare=()=>{if(!reduce.matches&&scrollY<innerHeight)load(0)}
+ const prepare=()=>{if(scrollEnabled&&scrollY<innerHeight){if(frames)frames.warm();else load(0)}}
  if(window.requestIdleCallback)requestIdleCallback(prepare,{timeout:1500});else setTimeout(prepare,600)
 }
 
